@@ -2,6 +2,12 @@
 
 A REST API for managing support tickets, users, and ticket discussions. The backend uses Node.js, Express, and MongoDB, with JWT authentication and role-based access control.
 
+## Source code
+
+The complete cleaned project is available in **[CRM-Ticket-Management-source.zip](https://github.com/alag-aasmaan-72/CRM-Ticket-Management/blob/main/CRM-Ticket-Management-source.zip)**. Download and extract it to get the application files, including the controllers, routes, middleware, models, utilities, package files, and environment template.
+
+The archive excludes the original `.env`, `node_modules`, and temporary Code Runner files. The hardcoded starter admin password was also removed; configure an admin account through the optional `ADMIN_*` environment variables below.
+
 ## Features
 
 - Customer, engineer, and admin roles
@@ -20,6 +26,8 @@ A REST API for managing support tickets, users, and ticket discussions. The back
 Node.js · Express 5 · MongoDB · Mongoose · JSON Web Token · bcrypt · Redis (ioredis) · dotenv
 
 ## Project structure
+
+After extracting the source archive:
 
 ```text
 CRM-Ticket-Management/
@@ -44,11 +52,19 @@ CRM-Ticket-Management/
 
 ## Getting started
 
-### 1. Clone the repository
+### 1. Download the source
+
+Clone this repository, then extract `CRM-Ticket-Management-source.zip` into a separate folder.
 
 ```bash
 git clone https://github.com/alag-aasmaan-72/CRM-Ticket-Management.git
-cd CRM-Ticket-Management
+```
+
+On Windows PowerShell, after downloading the ZIP from the repository page:
+
+```powershell
+Expand-Archive .\CRM-Ticket-Management-source.zip -DestinationPath .\crm-source
+cd .\crm-source
 ```
 
 ### 2. Install dependencies
@@ -66,6 +82,7 @@ PORT=8080
 the_url=mongodb://127.0.0.1:27017/crm
 secret=replace_with_a_long_random_jwt_secret
 REDIS_URL=redis://127.0.0.1:6379
+QUEUE_KEY=notifications
 ```
 
 An initial admin account can optionally be created at startup by setting all four variables:
