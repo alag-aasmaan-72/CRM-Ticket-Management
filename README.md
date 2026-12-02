@@ -4,9 +4,7 @@ A REST API for managing support tickets, users, and ticket discussions. The back
 
 ## Source code
 
-The complete cleaned project is available in **[CRM-Ticket-Management-source.zip](https://github.com/alag-aasmaan-72/CRM-Ticket-Management/blob/main/CRM-Ticket-Management-source.zip)**. Download and extract it to get the application files, including the controllers, routes, middleware, models, utilities, package files, and environment template.
-
-The archive excludes the original `.env`, `node_modules`, and temporary Code Runner files. The hardcoded starter admin password was also removed; configure an admin account through the optional `ADMIN_*` environment variables below.
+The project is a backend-only Node.js application. The cleaned source package is supplied separately; its source files are not currently browsable in this repository.
 
 ## Features
 
