@@ -50,20 +50,9 @@ CRM-Ticket-Management/
 
 ## Getting started
 
-### 1. Download the source
+### 1. Prepare the source
 
-Clone this repository, then extract `CRM-Ticket-Management-source.zip` into a separate folder.
-
-```bash
-git clone https://github.com/alag-aasmaan-72/CRM-Ticket-Management.git
-```
-
-On Windows PowerShell, after downloading the ZIP from the repository page:
-
-```powershell
-Expand-Archive .\CRM-Ticket-Management-source.zip -DestinationPath .\crm-source
-cd .\crm-source
-```
+Download the cleaned project archive supplied with this project and extract it. Open the extracted folder in your editor before continuing with the setup below.
 
 ### 2. Install dependencies
 
