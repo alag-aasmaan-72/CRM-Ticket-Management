@@ -69,6 +69,8 @@ cd .\crm-source
 
 ### 2. Install dependencies
 
+The source ZIP does not include a generated lockfile. Install the dependencies from `package.json` with:
+
 ```bash
 npm install
 ```
