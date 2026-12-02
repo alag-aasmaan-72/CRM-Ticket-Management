@@ -1,0 +1,20 @@
+{
+  "name": "crm-ticket-management",
+  "version": "1.0.0",
+  "description": "REST API for CRM support ticket and user management",
+  "license": "ISC",
+  "author": "Aman Kumar Yadav",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "ioredis": "^6.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.4"
+  }
+}

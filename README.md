@@ -1,35 +1,32 @@
 # CRM Ticket Management API
 
-A REST API for managing support tickets, users, and ticket discussions. The backend uses Node.js, Express, and MongoDB, with JWT authentication and role-based access control.
-
-## Source code
-
-The project is a backend-only Node.js application. The cleaned source package is supplied separately; its source files are not currently browsable in this repository.
+A Node.js REST API for managing customer support tickets, users and ticket discussions. It includes JWT-based authentication, role-aware ticket access, MongoDB persistence and a Redis client for queue integration.
 
 ## Features
 
-- Customer, engineer, and admin roles
-- User signup and signin
-- Password hashing with bcrypt
-- JWT authentication through the `acc` request header
-- Temporary login lockout after repeated incorrect passwords
-- Admin-only user listing, lookup, and role/status updates
-- Ticket creation, listing, lookup, and updates
+- Customer, engineer and admin user roles
+- User registration and sign-in with bcrypt password hashing
+- JWT authentication using the `acc` request header
+- Temporary account lockout after repeated incorrect passwords
+- Admin-only user listing, lookup and role/status updates
+- Ticket creation, listing, lookup and updates
 - Ticket comments
-- MongoDB persistence with Mongoose
-- Redis client configuration for asynchronous processing
+- MongoDB integration through Mongoose
+- Redis client configuration for ticket-related queue messages
 
 ## Tech stack
 
-Node.js · Express 5 · MongoDB · Mongoose · JSON Web Token · bcrypt · Redis (ioredis) · dotenv
+Node.js · Express 5 · MongoDB · Mongoose · JWT · bcrypt · Redis · ioredis · dotenv
 
 ## Project structure
-
-After extracting the source archive:
 
 ```text
 CRM-Ticket-Management/
 ├── controllers/
+│   ├── auth_controller.js
+│   ├── comment_controller.js
+│   ├── ticket_controller.js
+│   └── user_controller.js
 ├── middlewares/
 ├── models/
 ├── routes/
@@ -37,26 +34,26 @@ CRM-Ticket-Management/
 ├── .env.example
 ├── .gitignore
 ├── index.js
-├── package.json
-└── package-lock.json
+└── package.json
 ```
 
-## Requirements
+## Getting started
+
+### Requirements
 
 - Node.js 18 or newer
 - npm
 - MongoDB
-- Redis, if using the Redis integration
+- Redis (needed for the ticket queue integration)
 
-## Getting started
+### 1. Clone the repository
 
-### 1. Prepare the source
-
-Download the cleaned project archive supplied with this project and extract it. Open the extracted folder in your editor before continuing with the setup below.
+```bash
+git clone https://github.com/alag-aasmaan-72/CRM-Ticket-Management.git
+cd CRM-Ticket-Management
+```
 
 ### 2. Install dependencies
-
-The source ZIP does not include a generated lockfile. Install the dependencies from `package.json` with:
 
 ```bash
 npm install
@@ -64,7 +61,7 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a reference:
+Copy `.env.example` to `.env` and provide your local or hosted service credentials.
 
 ```env
 PORT=8080
@@ -74,37 +71,30 @@ REDIS_URL=redis://127.0.0.1:6379
 QUEUE_KEY=notifications
 ```
 
-An initial admin account can optionally be created at startup by setting all four variables:
+To create an initial admin account automatically, set all four optional variables in `.env`: `ADMIN_NAME`, `ADMIN_USERID`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The application does not create an admin with a hardcoded default password.
 
-```env
-ADMIN_NAME=Administrator
-ADMIN_USERID=admin
-ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=use_a_unique_strong_password
-```
+Never commit your real `.env` file or publish credentials.
 
-Use a unique password. Never commit your actual `.env` file or credentials.
-
-### 4. Start the API
+### 4. Run the server
 
 ```bash
 npm start
 ```
 
-The server listens on the port specified by `PORT`.
+The API listens on the port configured by `PORT` (8080 by default).
 
-## API reference
+## API routes
 
-All routes are prefixed with `/crm/api/v1`.
+All endpoints use the base path `/crm/api/v1`.
 
 ### Authentication
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/auth/signup` | Register a user |
-| POST | `/auth/signin` | Sign in and receive a JWT |
+| POST | `/auth/signin` | Sign in and receive an access token |
 
-Signup request example:
+Signup body:
 
 ```json
 {
@@ -116,11 +106,9 @@ Signup request example:
 }
 ```
 
-Supported user types are `CUSTOMER`, `ENGINEER`, and `ADMIN`.
+Supported user types: `CUSTOMER`, `ENGINEER`, `ADMIN`. Customer accounts are approved by default; engineer and admin accounts are created as pending until an admin approves them.
 
-Customer accounts are approved by default. Engineer and admin accounts are created with `PENDING` status and need approval before signing in.
-
-Signin request example:
+Signin body:
 
 ```json
 {
@@ -129,7 +117,7 @@ Signin request example:
 }
 ```
 
-A successful signin response contains `accessToken`. Include it in the `acc` header when calling protected endpoints:
+The response contains an `accessToken`. Send it with protected requests:
 
 ```http
 acc: YOUR_ACCESS_TOKEN
@@ -137,14 +125,14 @@ acc: YOUR_ACCESS_TOKEN
 
 ### Tickets
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/tickets` | Create a ticket |
 | GET | `/tickets` | List tickets visible to the signed-in user |
-| GET | `/tickets/:id` | Fetch a ticket |
+| GET | `/tickets/:id` | Get a ticket by ID |
 | PUT | `/tickets/:id` | Update a ticket |
 
-Example request body:
+Example ticket body:
 
 ```json
 {
@@ -155,16 +143,16 @@ Example request body:
 }
 ```
 
-Ticket statuses defined in the project are `OPEN`, `CLOSED`, and `BLOCKED`.
+Ticket statuses: `OPEN`, `CLOSED`, `BLOCKED`.
 
 ### Comments
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/tickets/comments/:id` | Add a comment to a ticket |
 | GET | `/tickets/comments/:id` | List comments for a ticket |
 
-Example request body:
+Body:
 
 ```json
 {
@@ -174,29 +162,22 @@ Example request body:
 
 ### User administration
 
-These endpoints require an authenticated admin account.
+These endpoints require an authenticated admin.
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/users` | List users; supports `usertype` and `userstatus` filters |
+| GET | `/users` | List users; accepts `usertype` and `userstatus` filters |
 | GET | `/users/:id` | Find a user by user ID |
 | PUT | `/users/:id` | Update a user's type and/or status |
 
-User status values are `PENDING`, `APPROVED`, and `BLOCKED`.
+User statuses: `PENDING`, `APPROVED`, `BLOCKED`.
 
-## Redis
+## Notes
 
-The project configures an ioredis client using `REDIS_URL`. The ticket controller contains a queue call, but the supplied project does not include a complete queue worker/consumer. Redis-backed notifications or background processing should therefore be treated as unfinished.
+- The Redis client is configured and the ticket controller attempts to enqueue ticket-related messages. A separate queue worker/consumer is not included in this repository.
+- Review authorization, input validation, rate limiting and error handling before deploying this API to production.
+- No frontend application is included; this repository contains the backend API.
 
-## Before deploying
+## License
 
-- Use strong, unique values for the JWT secret and admin password.
-- Use managed MongoDB and Redis services with restricted access.
-- Keep `.env` out of version control.
-- Review ticket and comment authorization before exposing the API publicly.
-- Add rate limiting, request validation, structured error handling, and automated tests.
-- Test all endpoints in the target deployment environment.
-
-## Scope
-
-This repository contains the backend API only. No frontend application or background worker was included in the supplied project archive.
+ISC
